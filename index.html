@@ -85,7 +85,6 @@ aside{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding-top:2p
 .rail-btn:hover{background:var(--hover)}
 .rail-btn.on{background:var(--sel);font-weight:600}
 .rail-btn:first-child{font-weight:700;font-size:15px;margin-bottom:6px}
-.rail-btn .ext{margin-left:auto;color:var(--muted);font-size:12px}
 .rail-label{font-size:12px;color:var(--muted);font-weight:600;padding:12px 10px 4px}
 .app{margin-left:200px}
 .toolview{display:none;position:fixed;left:200px;top:0;right:0;bottom:0;flex-direction:column;background:var(--bg)}
@@ -352,7 +351,7 @@ header .links{display:none}
     <span style="color:var(--muted);font-size:13px">아래 내용을 복사해 두면 백업이 됩니다. 다른 기기에서 붙여넣고 '복원'을 누르면 메모가 합쳐집니다.</span>
     <textarea id="backupText" aria-label="백업 데이터"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
-      <span style="margin-right:auto;font-size:12px;color:var(--muted)">버전 12.09-1</span><!-- 고칠 때마다 올림: 휴대폰이 옛 화면을 보여 주는지 확인용 -->
+      <span style="margin-right:auto;font-size:12px;color:var(--muted)">버전 12.09-2</span><!-- 고칠 때마다 올림: 휴대폰이 옛 화면을 보여 주는지 확인용 -->
       <button class="btn" id="copyBackup" type="button">복사</button>
       <button class="btn" id="restoreBackup" type="button">복원</button>
       <button class="btn primary" id="closeSheet" type="button">닫기</button>
@@ -1141,15 +1140,13 @@ function renderLinks(){
   $("#linksPop").innerHTML = rows.length ? rows.join("")
     : `<div class="pop-label">아직 바로가기가 없습니다</div><button type="button" data-newlinks="1">바로가기 메모 만들기</button>`;
 }
-// 왼쪽 메뉴 (2026-12-09, PC 화면만). 이 PC의 도구(127.0.0.1·localhost)는 오른쪽에 안에서 열고, 다른 사이트는 새 탭
+// 왼쪽 메뉴 (2026-12-09, PC 화면만). 바로가기는 모두 오른쪽 화면 안에서 엶(사용자 요청). 안 뜨는 사이트는 위 줄의 [새 탭으로 열기]
 // 한 번 연 도구는 닫지 않고 숨겨 둠 → 오가도 쓰던 내용이 남음. 새로고침하면 업무노트부터
-const isLocal = url => /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(url);
 function renderRail(){
   const rows = linkRows();
   const html = `<button type="button" class="rail-btn ${state.view?"":"on"}" data-view="">업무노트</button>` +
     (rows.length ? rows.map(r => r.label ? `<div class="rail-label">${esc(r.label)}</div>`
-      : isLocal(r.url) ? `<button type="button" class="rail-btn ${state.view===r.url?"on":""}" data-view="${esc(r.url)}" data-name="${esc(r.name)}" title="${esc(r.sub)}">${esc(r.name)}</button>`
-      : `<a class="rail-btn" href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(r.sub)}">${esc(r.name)}<span class="ext">↗</span></a>`).join("")
+      : `<button type="button" class="rail-btn ${state.view===r.url?"on":""}" data-view="${esc(r.url)}" data-name="${esc(r.name)}" title="${esc(r.sub)}">${esc(r.name)}</button>`).join("")
     : `<div class="rail-label">아직 바로가기가 없습니다</div><button type="button" class="rail-btn" data-newlinks="1">바로가기 메모 만들기</button>`);
   const rail = $("#rail"); if(rail.dataset.html !== html){ rail.innerHTML = html; rail.dataset.html = html; }
 }
