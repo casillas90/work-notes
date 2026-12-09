@@ -66,17 +66,38 @@ header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.danger{color:var(--warn)}
 .btn.danger.armed{background:var(--warn);color:#fff}
-.desk{display:grid;grid-template-columns:210px minmax(280px,380px) minmax(0,1fr);gap:14px;min-height:0}
+.desk{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px;min-height:0}
 aside,.list-pane,.editor{min-height:0}
-aside{display:flex;flex-direction:column;gap:18px;overflow:auto;padding-top:2px}
-.group-label{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 6px 10px}
-.types{display:flex;flex-direction:column;gap:2px}
-.type-btn{display:flex;align-items:center;gap:10px;border:0;background:none;padding:7px 10px;border-radius:9px;text-align:left;font-size:14px}
-.type-btn:hover{background:var(--hover)}
-.type-btn.on{background:var(--sel);font-weight:600}
+/* 분류·태그는 목록 위 알약 줄 (2026-12-09, 왼쪽 자리는 메뉴가 씀) */
+aside{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding-top:2px}
+.group-label{display:none}
+.types{display:flex;flex-wrap:wrap;gap:6px}
+.type-btn{display:flex;align-items:center;gap:8px;border:0;white-space:nowrap;flex:none;background:var(--surface);box-shadow:var(--shadow);border-radius:980px;padding:6px 12px;font-size:14px}
+.type-btn:hover{filter:brightness(.97)}
+.type-btn.on{background:var(--fg);color:var(--bg);font-weight:600}
+.type-btn.on .n{color:inherit;opacity:.7}
 .type-btn .dot{width:10px;height:10px;border-radius:50%;flex:none}
-.type-btn .n{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}
+.type-btn .n{margin-left:4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0}
+/* 왼쪽 메뉴·도구 화면 (PC 화면만, 휴대폰은 아래 900px 규칙에서 숨김) */
+.rail{position:fixed;left:0;top:0;bottom:0;width:200px;padding:calc(18px + env(safe-area-inset-top,0px)) 10px 16px max(10px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:2px;overflow:auto;border-right:1px solid var(--line);background:var(--bg);z-index:15}
+.rail-btn{display:flex;align-items:center;gap:6px;border:0;background:none;padding:7px 10px;border-radius:9px;text-align:left;font-size:14px;color:var(--fg);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-btn:hover{background:var(--hover)}
+.rail-btn.on{background:var(--sel);font-weight:600}
+.rail-btn:first-child{font-weight:700;font-size:15px;margin-bottom:6px}
+.rail-btn .ext{margin-left:auto;color:var(--muted);font-size:12px}
+.rail-label{font-size:12px;color:var(--muted);font-weight:600;padding:12px 10px 4px}
+.app{margin-left:200px}
+.toolview{display:none;position:fixed;left:200px;top:0;right:0;bottom:0;flex-direction:column;background:var(--bg)}
+body.view-tool .toolview{display:flex}
+body.view-tool .app{display:none}
+header .links{display:none}
+.tool-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.tool-bar strong{margin-right:auto;font-size:15px}
+.tool-bar .btn{font-size:12px;padding:5px 12px;color:var(--fg);text-decoration:none}
+.tool-frames{flex:1;position:relative}
+.tool-frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.tool-frames iframe[hidden]{display:none}
 .tag{border:0;background:var(--fill);border-radius:980px;padding:3px 11px;font-size:12px;color:var(--fg)}
 .tag:hover{filter:brightness(.96)}
 .tag.on{background:var(--accent);color:var(--accent-ink)}
@@ -197,14 +218,11 @@ aside{display:flex;flex-direction:column;gap:18px;overflow:auto;padding-top:2px}
 .mobile-only{display:none}
 @media (max-width:900px){
   .desk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
-  aside{flex-direction:column;gap:8px;overflow:visible}
-  .types{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:2px}
-  .type-btn{white-space:nowrap;flex:none;background:var(--surface);box-shadow:var(--shadow);border-radius:980px;padding:6px 12px}
-  .type-btn.on{background:var(--fg);color:var(--bg)}
-  .type-btn.on .n{color:inherit;opacity:.7}
-  .type-btn .n{margin-left:4px}
-  aside .tag-wrap .group-label{display:none}
-  .tags{flex-wrap:nowrap;overflow-x:auto;padding:0}
+  .rail,body.view-tool .toolview{display:none} /* 휴대폰은 왼쪽 메뉴 없이 예전 그대로 */
+  .app,body.view-tool .app{margin-left:0;display:block}
+  header .links{display:block}
+  .types{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .tags{flex-wrap:nowrap;overflow-x:auto}
   .tag{flex:none}
   .editor{position:fixed;inset:0;z-index:25;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
   .editor.closed{display:none}
@@ -214,7 +232,6 @@ aside{display:flex;flex-direction:column;gap:18px;overflow:auto;padding-top:2px}
   .brand h1{font-size:30px}
   .store{margin-right:auto}
   .brand small{display:none}
-  aside .group-label{display:none}
   /* 휴대폰(아이폰 Pro 402px 기준): 글자 16px(입력칸이 16px보다 작으면 iOS가 화면을 확대함), 누르는 곳 44px 안팎,
      목록은 작은 상자 안이 아니라 화면 전체로 스크롤, '+ 새 메모'는 엄지가 닿는 오른쪽 아래 */
   body{font-size:16px;-webkit-text-size-adjust:100%}
@@ -279,6 +296,11 @@ aside{display:flex;flex-direction:column;gap:18px;overflow:auto;padding-top:2px}
 </head>
 <body>
 
+<nav class="rail" id="rail" aria-label="왼쪽 메뉴"></nav>
+<section class="toolview" id="toolview" aria-label="도구 화면">
+  <div class="tool-bar"><strong id="toolName"></strong><button class="btn" type="button" data-toolreload="1">다시 불러오기</button><a class="btn" id="toolOpen" href="#" target="_blank" rel="noopener">새 탭으로 열기 ↗</a></div>
+  <div class="tool-frames" id="toolFrames"></div>
+</section>
 <div class="app">
   <header>
     <div class="brand"><h1>업무노트</h1><small>할 일 · 회의록 · 통화 · 거래처 · 업무일지</small></div>
@@ -330,7 +352,7 @@ aside{display:flex;flex-direction:column;gap:18px;overflow:auto;padding-top:2px}
     <span style="color:var(--muted);font-size:13px">아래 내용을 복사해 두면 백업이 됩니다. 다른 기기에서 붙여넣고 '복원'을 누르면 메모가 합쳐집니다.</span>
     <textarea id="backupText" aria-label="백업 데이터"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
-      <span style="margin-right:auto;font-size:12px;color:var(--muted)">버전 11.10-1</span><!-- 고칠 때마다 올림: 휴대폰이 옛 화면을 보여 주는지 확인용 -->
+      <span style="margin-right:auto;font-size:12px;color:var(--muted)">버전 12.09-1</span><!-- 고칠 때마다 올림: 휴대폰이 옛 화면을 보여 주는지 확인용 -->
       <button class="btn" id="copyBackup" type="button">복사</button>
       <button class="btn" id="restoreBackup" type="button">복원</button>
       <button class="btn primary" id="closeSheet" type="button">닫기</button>
@@ -416,7 +438,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 
-let memos = [], state = {type:"all", tag:null, q:"", sort:"updated", sel:null, draft:null};
+let memos = [], state = {type:"all", tag:null, q:"", sort:"updated", sel:null, draft:null, view:""};
 let ui = {}; try { ui = JSON.parse(localStorage.getItem("memo-ui")||"{}"); } catch(e){}
 if (ui.sort) state.sort = ui.sort; $("#sort").value = state.sort;
 
@@ -632,6 +654,7 @@ function render(){
   const allTags=[...new Set(memos.flatMap(tagsOf))].sort();
   $("#tags").innerHTML = allTags.length ? allTags.map(t=>`<button type="button" class="tag ${state.tag===t?"on":""}" data-tag="${esc(t)}">#${esc(t)}</button>`).join("")
     : `<span style="font-size:12px;color:var(--muted)">메모에 태그를 넣으면 여기에 모입니다</span>`;
+  renderRail();
   // list
   const arr=filtered();
   if(store.mode==="loading"){ $("#list").innerHTML=`<div class="empty">메모를 불러오는 중입니다</div>`; }
@@ -984,8 +1007,10 @@ document.addEventListener("click", async e=>{
   if(!e.target.closest(".menu")) $("#newPop").hidden=true;
   if(!e.target.closest(".links") || e.target.closest("#linksPop a")) $("#linksPop").hidden=true;
   if(!b) return;
-  if(b.dataset.newlinks){ $("#linksPop").hidden=true; const m=newMemo("info"); m.title="바로가기"; m.tags=["바로가기"]; m.fields.category="바로가기";
+  if(b.dataset.newlinks){ $("#linksPop").hidden=true; if(state.view) openView(""); const m=newMemo("info"); m.title="바로가기"; m.tags=["바로가기"]; m.fields.category="바로가기";
     m.fields.body="웹에서 열기\n이름 | https://주소\n"; openMemo(m); return; }
+  if(b.dataset.view !== undefined){ openView(b.dataset.view, b.dataset.name); return; }
+  if(b.dataset.toolreload){ const f=[...$("#toolFrames").querySelectorAll("iframe")].filter(x=>x.dataset.url===state.view)[0]; if(f) f.src=state.view; return; }
   if(b.id==="linksBtn"){ const p=$("#linksPop"); if(p.hidden) renderLinks(); p.hidden=!p.hidden; if(!p.hidden) move([p], {opacity:[0,1], translateY:[-4,0], duration:160}); return; }
   if(b.id==="newBtn"){ const p=$("#newPop"); p.hidden=!p.hidden; if(!p.hidden) move([p], {opacity:[0,1], translateY:[-4,0], duration:160}); return; }
   if(b.dataset.addtable){ const ta=document.getElementById(b.dataset.addtable); if(ta) addTable(ta); return; }
@@ -1100,17 +1125,45 @@ function readDraftSafe(){ if(state.draft && $("#f-title")) readDraft(); }
 // 바로가기 (2026-11-10). 주소는 코드에 넣지 않고(공개 사이트라서) '정보' 메모 중 태그 '바로가기'가 달린 메모의 내용에서 읽음
 // 내용은 한 줄에 하나: '이름 | 주소' 또는 '이름 | 주소 | 작은 글씨'. '|'가 없는 줄은 묶음 제목. 주소는 http·https만 링크로 만듦
 function linkMemos(){ return memos.filter(m => m.type==="info" && (m.tags||[]).indexOf("바로가기")>=0); }
-function renderLinks(){
+function linkRows(){ // [{label}] 또는 [{name,url,sub}]
   const rows = [];
   linkMemos().forEach(m => String((m.fields||{}).body||"").split(/\r?\n/).forEach(line => {
     const s = line.trim(); if(!s) return;
     const parts = s.split("|").map(x => x.trim());
-    if(parts.length >= 2 && /^https?:\/\//i.test(parts[1]))
-      rows.push(`<a href="${esc(parts[1])}" target="_blank" rel="noopener">${esc(parts[0]||parts[1])}${parts[2] ? `<small>${esc(parts[2])}</small>` : ""}</a>`);
-    else if(parts.length === 1) rows.push(`<div class="pop-label">${esc(s)}</div>`);
+    if(parts.length >= 2 && /^https?:\/\//i.test(parts[1])) rows.push({name:parts[0]||parts[1], url:parts[1], sub:parts[2]||""});
+    else if(parts.length === 1) rows.push({label:s});
   }));
+  return rows;
+}
+function renderLinks(){
+  const rows = linkRows().map(r => r.label ? `<div class="pop-label">${esc(r.label)}</div>`
+    : `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</a>`);
   $("#linksPop").innerHTML = rows.length ? rows.join("")
     : `<div class="pop-label">아직 바로가기가 없습니다</div><button type="button" data-newlinks="1">바로가기 메모 만들기</button>`;
+}
+// 왼쪽 메뉴 (2026-12-09, PC 화면만). 이 PC의 도구(127.0.0.1·localhost)는 오른쪽에 안에서 열고, 다른 사이트는 새 탭
+// 한 번 연 도구는 닫지 않고 숨겨 둠 → 오가도 쓰던 내용이 남음. 새로고침하면 업무노트부터
+const isLocal = url => /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(url);
+function renderRail(){
+  const rows = linkRows();
+  const html = `<button type="button" class="rail-btn ${state.view?"":"on"}" data-view="">업무노트</button>` +
+    (rows.length ? rows.map(r => r.label ? `<div class="rail-label">${esc(r.label)}</div>`
+      : isLocal(r.url) ? `<button type="button" class="rail-btn ${state.view===r.url?"on":""}" data-view="${esc(r.url)}" data-name="${esc(r.name)}" title="${esc(r.sub)}">${esc(r.name)}</button>`
+      : `<a class="rail-btn" href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(r.sub)}">${esc(r.name)}<span class="ext">↗</span></a>`).join("")
+    : `<div class="rail-label">아직 바로가기가 없습니다</div><button type="button" class="rail-btn" data-newlinks="1">바로가기 메모 만들기</button>`);
+  const rail = $("#rail"); if(rail.dataset.html !== html){ rail.innerHTML = html; rail.dataset.html = html; }
+}
+function openView(url, name){
+  state.view = url || "";
+  const box = $("#toolFrames");
+  box.querySelectorAll("iframe").forEach(f => f.hidden = f.dataset.url !== state.view);
+  if(state.view){
+    let fr = [...box.querySelectorAll("iframe")].filter(f => f.dataset.url === state.view)[0];
+    if(!fr){ fr = document.createElement("iframe"); fr.dataset.url = state.view; fr.src = state.view; fr.title = name || ""; box.appendChild(fr); }
+    $("#toolName").textContent = name || state.view; $("#toolOpen").href = state.view;
+  }
+  document.body.classList.toggle("view-tool", !!state.view);
+  renderRail();
 }
 $("#newPop").innerHTML = newTypes().map(([k,v])=>`<button type="button" data-new="${k}"><span class="dot" style="background:var(${v.color})"></span>${v.name}</button>`).join("");
 
