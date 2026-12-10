@@ -97,6 +97,51 @@ header .links{display:none}
 .tool-frames{flex:1;position:relative}
 .tool-frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .tool-frames iframe[hidden]{display:none}
+/* 오늘(대시보드)·캘린더 (2026-12-10, PC 화면만) */
+.board{display:none;position:fixed;left:200px;top:0;right:0;bottom:0;overflow:auto;padding:22px 24px 40px;background:var(--bg)}
+body.view-board .board{display:block}
+body.view-board .app{display:none}
+.b-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.b-head h2{font-size:24px;font-weight:700;margin:0;letter-spacing:-.025em}
+.b-head .date{color:var(--muted);font-size:13px;margin-right:auto}
+.b-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.b-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.b-card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;min-width:0}
+.b-card.wide{grid-column:1/-1}
+.b-stat .n{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.b-stat .l{font-size:12px;color:var(--muted)}
+.b-stat.over .n{color:var(--warn)}
+.b-stat.soon .n{color:var(--soon)}
+.b-meter{height:6px;background:var(--fill);border-radius:3px;overflow:hidden;margin-top:6px}
+.b-meter i{display:block;height:100%;background:var(--t-routine);border-radius:3px}
+.b-card h3{font-size:13px;margin:0 0 6px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:7px}
+.b-card h3 .dot{width:8px;height:8px;border-radius:50%}
+.b-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.b-row:first-of-type{border-top:0}
+.b-row .chk{flex:none;width:20px;height:20px;border:1.5px solid rgba(128,128,128,.55);border-radius:50%;background:none;display:grid;place-items:center;padding:0;font-size:12px;line-height:1}
+.b-row .chk.done{background:var(--t-todo);border-color:var(--t-todo);color:#fff}
+.b-row .t{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;font-size:14px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.b-row .t:hover{text-decoration:underline}
+.b-row.done .t{text-decoration:line-through;color:var(--muted)}
+.b-row .sub{font-size:12px;color:var(--muted);white-space:nowrap}
+.b-row .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.b-empty{font-size:13px;color:var(--muted);padding:8px 0}
+.cal{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.cal-dow,.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-dow div{font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.cal-week{grid-template-rows:28px repeat(3,24px) 20px;min-height:132px;border-bottom:1px solid var(--line);position:relative}
+.cal-week:last-child{border-bottom:0}
+.cal-day{grid-row:1/-1;border-left:1px solid var(--line);padding:5px 8px;font-size:13px;font-variant-numeric:tabular-nums}
+.cal-day:first-child{border-left:0}
+.cal-day.other{color:var(--muted);background:var(--hover)}
+.cal-day.today b{background:var(--accent);color:var(--accent-ink);border-radius:980px;padding:1px 7px}
+.cal-day.sun{color:var(--warn)}
+.cal-bar{position:relative;z-index:1;align-self:center;height:20px;margin:0 3px;border:0;border-radius:6px;padding:0 7px;font-size:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;background:var(--c);cursor:pointer}
+.cal-bar.cont-l{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
+.cal-bar.cont-r{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.cal-bar.over{background:var(--warn)}
+.cal-bar.done{opacity:.4;text-decoration:line-through}
+.cal-more{position:relative;z-index:1;font-size:11px;color:var(--muted);padding:0 8px;align-self:center}
 .tag{border:0;background:var(--fill);border-radius:980px;padding:3px 11px;font-size:12px;color:var(--fg)}
 .tag:hover{filter:brightness(.96)}
 .tag.on{background:var(--accent);color:var(--accent-ink)}
@@ -217,8 +262,8 @@ header .links{display:none}
 .mobile-only{display:none}
 @media (max-width:900px){
   .desk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
-  .rail,body.view-tool .toolview{display:none} /* 휴대폰은 왼쪽 메뉴 없이 예전 그대로 */
-  .app,body.view-tool .app{margin-left:0;display:block}
+  .rail,body.view-tool .toolview,body.view-board .board{display:none} /* 휴대폰은 왼쪽 메뉴 없이 예전 그대로 */
+  .app,body.view-tool .app,body.view-board .app{margin-left:0;display:block}
   header .links{display:block}
   .types{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
   .tags{flex-wrap:nowrap;overflow-x:auto}
@@ -300,6 +345,7 @@ header .links{display:none}
   <div class="tool-bar"><strong id="toolName"></strong><button class="btn" type="button" data-toolreload="1">다시 불러오기</button><a class="btn" id="toolOpen" href="#" target="_blank" rel="noopener">새 탭으로 열기 ↗</a></div>
   <div class="tool-frames" id="toolFrames"></div>
 </section>
+<section class="board" id="board" aria-label="오늘·캘린더"></section>
 <div class="app">
   <header>
     <div class="brand"><h1>업무노트</h1><small>할 일 · 회의록 · 통화 · 거래처 · 업무일지</small></div>
@@ -351,7 +397,7 @@ header .links{display:none}
     <span style="color:var(--muted);font-size:13px">아래 내용을 복사해 두면 백업이 됩니다. 다른 기기에서 붙여넣고 '복원'을 누르면 메모가 합쳐집니다.</span>
     <textarea id="backupText" aria-label="백업 데이터"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
-      <span style="margin-right:auto;font-size:12px;color:var(--muted)">버전 12.09-2</span><!-- 고칠 때마다 올림: 휴대폰이 옛 화면을 보여 주는지 확인용 -->
+      <span style="margin-right:auto;font-size:12px;color:var(--muted)">버전 12.10-1</span><!-- 고칠 때마다 올림: 휴대폰이 옛 화면을 보여 주는지 확인용 -->
       <button class="btn" id="copyBackup" type="button">복사</button>
       <button class="btn" id="restoreBackup" type="button">복원</button>
       <button class="btn primary" id="closeSheet" type="button">닫기</button>
@@ -374,6 +420,7 @@ header .links{display:none}
 <script>
 const TYPES = {
   todo:   {name:"할 일", color:"--t-todo", fields:[
+            {k:"start",l:"시작일",t:"date"}, // 캘린더 막대 시작 (2026-12-10). 비우면 마감일 하루만
             {k:"due",l:"마감일",t:"date"},
             {k:"priority",l:"우선순위",t:"select",o:["높음","보통","낮음"]},
             {k:"status",l:"상태",t:"select",o:["대기","진행","완료"]},
@@ -654,6 +701,7 @@ function render(){
   $("#tags").innerHTML = allTags.length ? allTags.map(t=>`<button type="button" class="tag ${state.tag===t?"on":""}" data-tag="${esc(t)}">#${esc(t)}</button>`).join("")
     : `<span style="font-size:12px;color:var(--muted)">메모에 태그를 넣으면 여기에 모입니다</span>`;
   renderRail();
+  if(state.view.charAt(0)==="@") renderBoard(); // 체크·동기화가 '오늘'·'캘린더'에도 바로 보이게
   // list
   const arr=filtered();
   if(store.mode==="loading"){ $("#list").innerHTML=`<div class="empty">메모를 불러오는 중입니다</div>`; }
@@ -1031,7 +1079,9 @@ document.addEventListener("click", async e=>{
     readDraft(); state.draft.photos=(state.draft.photos||[]).filter(p=>p.id!==b.dataset.unphoto); await saveDraft(); return; }
   if(b.id==="copyBody"){ readDraft(); await copyText(state.draft.fields.body, "내용"); return; }
   if(b.id==="copySubject"){ readDraft(); await copyText(state.draft.fields.subject, "메일 제목"); return; }
-  if(b.dataset.id){ const m=memos.find(x=>x.id===b.dataset.id); if(m) openMemo(m); return; }
+  if(b.dataset.cal){ const n=+b.dataset.cal, c=(state.calMonth||today().slice(0,7)), d=new Date(+c.slice(0,4), +c.slice(5,7)-1+n, 1);
+    state.calMonth = n ? ymd(d).slice(0,7) : today().slice(0,7); renderBoard(); return; }
+  if(b.dataset.id){ const m=memos.find(x=>x.id===b.dataset.id); if(m){ if(state.view) openView(""); openMemo(m); } return; }
   if(b.id==="saveBtn"){ saveDraft(); return; }
   if(b.id==="back"){ state.draft=null; state.sel=null; render(); return; }
   if(b.id==="pinBtn"){ readDraft(); state.draft.pinned=!state.draft.pinned; if(memos.some(x=>x.id===state.draft.id)) await saveDraft(); else renderEditor(); return; }
@@ -1145,6 +1195,7 @@ function renderLinks(){
 function renderRail(){
   const rows = linkRows();
   const html = `<button type="button" class="rail-btn ${state.view?"":"on"}" data-view="">업무노트</button>` +
+    [["@today","오늘"],["@cal","캘린더"]].map(([v,n]) => `<button type="button" class="rail-btn ${state.view===v?"on":""}" data-view="${v}">${n}</button>`).join("") +
     (rows.length ? rows.map(r => r.label ? `<div class="rail-label">${esc(r.label)}</div>`
       : `<button type="button" class="rail-btn ${state.view===r.url?"on":""}" data-view="${esc(r.url)}" data-name="${esc(r.name)}" title="${esc(r.sub)}">${esc(r.name)}</button>`).join("")
     : `<div class="rail-label">아직 바로가기가 없습니다</div><button type="button" class="rail-btn" data-newlinks="1">바로가기 메모 만들기</button>`);
@@ -1152,6 +1203,9 @@ function renderRail(){
 }
 function openView(url, name){
   state.view = url || "";
+  const board = state.view.charAt(0) === "@"; // '@today'·'@cal'은 업무노트 안의 화면
+  document.body.classList.toggle("view-board", board);
+  if(board){ document.body.classList.remove("view-tool"); renderBoard(); renderRail(); $("#board").scrollTop = 0; return; }
   const box = $("#toolFrames");
   box.querySelectorAll("iframe").forEach(f => f.hidden = f.dataset.url !== state.view);
   if(state.view){
@@ -1161,6 +1215,73 @@ function openView(url, name){
   }
   document.body.classList.toggle("view-tool", !!state.view);
   renderRail();
+}
+// '오늘'(대시보드)·'캘린더' (2026-12-10, PC 화면만). 할 일·메일·요청과 매일 할 일을 모아 보여 줌. 제목을 누르면 업무노트에서 열림
+const WEEKDAYS = ["일","월","화","수","목","금","토"];
+const ymd = d => { const x=new Date(d); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,10); };
+const work = () => memos.filter(m => m.type==="todo" || m.type==="mail");
+function renderBoard(){ $("#board").innerHTML = state.view==="@cal" ? calHtml() : todayHtml(); }
+function ddPill(m){
+  const dd=dday(dueOf(m)); if(dd===null) return "";
+  return `<span class="pill ${dd<0?"over":dd<=2?"soon":""} mono">${dd<0?`D+${-dd}`:dd===0?"오늘":`D-${dd}`}</span>`;
+}
+function bRow(m, right){
+  const done=isDone(m), T=TYPES[m.type];
+  const lead = (m.type==="todo"||m.type==="mail"||m.type==="routine")
+    ? `<button type="button" class="chk ${done?"done":""}" data-check="${m.id}" aria-label="완료 표시">${done?"✓":""}</button>`
+    : `<span class="dot" style="background:var(${T.color})"></span>`;
+  return `<div class="b-row ${done?"done":""}">${lead}<button type="button" class="t" data-id="${m.id}">${esc(m.title||"(제목 없음)")}</button>${right||""}</div>`;
+}
+function todayHtml(){
+  const now=new Date(), open=work().filter(m=>!isDone(m)), dd=m=>dday(dueOf(m));
+  const routines=memos.filter(m=>m.type==="routine" && !offToday(m)).sort((a,b)=>(a.fields?.time||"99").localeCompare(b.fields?.time||"99"));
+  const rDone=routines.filter(isDone).length;
+  const soon=open.filter(m=>dd(m)!==null && dd(m)>=0 && dd(m)<=2), over=open.filter(m=>dd(m)!==null && dd(m)<0);
+  const upcoming=open.filter(m=>dd(m)!==null && dd(m)<=7).sort((a,b)=>dueOf(a).localeCompare(dueOf(b)));
+  const pinned=memos.filter(m=>m.pinned);
+  const stat=(n,l,cls,extra)=>`<div class="b-card b-stat ${cls||""}"><div class="n">${n}</div><div class="l">${l}</div>${extra||""}</div>`;
+  const list=(arr,row,empty)=>arr.length ? arr.map(row).join("") : `<div class="b-empty">${empty}</div>`;
+  return `<div class="b-head"><h2>오늘</h2><span class="date">${now.getMonth()+1}월 ${now.getDate()}일 ${WEEKDAYS[now.getDay()]}요일</span></div>
+  <div class="b-stats">
+    ${stat(`${rDone} / ${routines.length}`,"매일 할 일 완료","",`<div class="b-meter"><i style="width:${routines.length?Math.round(rDone/routines.length*100):0}%"></i></div>`)}
+    ${stat(soon.length,"2일 안에 마감","soon")}${stat(over.length,"마감 지남","over")}${stat(open.length,"남은 할 일")}
+  </div>
+  <div class="b-cards">
+    <div class="b-card"><h3><span class="dot" style="background:var(--t-routine)"></span>매일 할 일</h3>${list(routines, m=>bRow(m, m.fields?.time?`<span class="sub mono">${esc(m.fields.time)}</span>`:""), "오늘 할 매일 할 일이 없습니다")}</div>
+    <div class="b-card"><h3><span class="dot" style="background:var(--t-todo)"></span>마감 다가오는 할 일 · 7일 안</h3>${list(upcoming, m=>bRow(m, ddPill(m)), "7일 안에 마감인 할 일이 없습니다")}</div>
+    <div class="b-card wide"><h3>고정한 메모</h3>${list(pinned, m=>bRow(m, `<span class="sub">${TYPES[m.type].name}</span>`), "고정한 메모가 없습니다")}</div>
+  </div>`;
+}
+function calHtml(){
+  const cm = state.calMonth || today().slice(0,7);
+  const y=+cm.slice(0,4), mo=+cm.slice(5,7)-1, first=new Date(y,mo,1), last=new Date(y,mo+1,0);
+  const start=new Date(y,mo,1-((first.getDay()+6)%7)); // 월요일 시작
+  const items = work().filter(m=>dueOf(m)).map(m=>{
+    const end=dueOf(m); let s=((m.type==="todo"?m.fields?.start:m.fields?.received)||"").slice(0,10);
+    if(!s || s>end) s=end;
+    return {m, s, e:end};
+  }); // 자리가 모자라면 마감 지난 일 → 안 끝난 일 → 끝난 일 순으로 먼저 자리를 잡게
+  const rank = it => isDone(it.m) ? 2 : dday(it.e)<0 ? 0 : 1;
+  items.sort((a,b)=>(rank(a)-rank(b)) || a.s.localeCompare(b.s) || b.e.localeCompare(a.e));
+  let weeks="";
+  for(let w=new Date(start); w<=last; w.setDate(w.getDate()+7)){
+    const days=[]; for(let i=0;i<7;i++){ const d=new Date(w); d.setDate(w.getDate()+i); days.push(ymd(d)); }
+    const ws=days[0], we=days[6], lanes=[], more=[[],[],[],[],[],[],[]];
+    let bars="";
+    items.filter(it=>it.s<=we && it.e>=ws).forEach(it=>{
+      const a=Math.max(0,days.indexOf(it.s<ws?ws:it.s)), b=days.indexOf(it.e>we?we:it.e);
+      let lane=0; while(lane<3 && lanes[lane] && lanes[lane].some(x=>!(b<x[0]||a>x[1]))) lane++;
+      if(lane>=3){ for(let i=a;i<=b;i++) more[i].push(it.m.title||"(제목 없음)"); return; }
+      (lanes[lane]=lanes[lane]||[]).push([a,b]);
+      const done=isDone(it.m), over=!done && dday(it.e)<0;
+      bars+=`<button type="button" class="cal-bar ${it.s<ws?"cont-l":""} ${it.e>we?"cont-r":""} ${done?"done":""} ${over?"over":""}" data-id="${it.m.id}" title="${esc(it.m.title||"")} · ${fmtDate(it.s)}~${fmtDate(it.e)}" style="grid-column:${a+1}/${b+2};grid-row:${lane+2};--c:var(${TYPES[it.m.type].color})">${esc(it.m.title||"(제목 없음)")}</button>`;
+    });
+    weeks+=`<div class="cal-week">${days.map((d,i)=>`<div class="cal-day ${d.slice(0,7)!==cm?"other":""} ${d===today()?"today":""} ${i===6?"sun":""}" style="grid-column:${i+1}"><b>${+d.slice(8)}</b></div>`).join("")}${bars}${more.map((t,i)=>t.length?`<span class="cal-more" style="grid-column:${i+1};grid-row:5" title="${esc(t.join("\n"))}">+${t.length}개</span>`:"").join("")}</div>`;
+  }
+  return `<div class="b-head"><h2>${y}년 ${mo+1}월</h2><span class="date"></span>
+    <button class="btn" type="button" data-cal="-1" aria-label="이전 달">‹</button><button class="btn" type="button" data-cal="0">오늘</button><button class="btn" type="button" data-cal="1" aria-label="다음 달">›</button></div>
+  <div class="cal"><div class="cal-dow">${["월","화","수","목","금","토","일"].map(d=>`<div>${d}</div>`).join("")}</div>${weeks}</div>
+  <p class="b-empty">할 일은 시작일~마감일, 메일·요청은 받은 날~마감일. 시작일이 없으면 마감일 하루만 보입니다.</p>`;
 }
 $("#newPop").innerHTML = newTypes().map(([k,v])=>`<button type="button" data-new="${k}"><span class="dot" style="background:var(${v.color})"></span>${v.name}</button>`).join("");
 
