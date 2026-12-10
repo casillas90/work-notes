@@ -91,9 +91,20 @@ aside{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding-top:2p
 .rail-home b{display:block;font-size:16px}
 .rail-home.on b{color:var(--accent)}
 .rail-home small{display:block;font-size:11px;color:var(--muted);font-weight:400}
-.rail-label{display:flex;align-items:center;border:0;background:none;width:100%;text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:14px 10px 4px}
-button.rail-label span{margin-left:auto;font-size:10px;font-weight:500}
-button.rail-label:hover{color:var(--fg)}
+.rail-label{display:flex;align-items:center;font-size:12px;color:var(--muted);font-weight:600;padding:14px 4px 4px 10px}
+.rail-fold{flex:1;display:flex;align-items:center;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rail-fold span{margin-left:auto;font-size:10px;font-weight:500}
+.rail-fold:hover{color:var(--fg)}
+.rail-pen{border:0;background:none;color:var(--muted);font-size:13px;line-height:1;padding:3px 6px;margin-left:4px;border-radius:6px;cursor:pointer}
+.rail-pen:hover{background:var(--hover);color:var(--accent)}
+/* 메뉴 편집(연필): 이름 고치기·빼기 */
+.rail-ed{display:flex;gap:2px;align-items:center;flex:none}
+.rail-ed[hidden]{display:none}
+.rail-ed input{flex:1;min-width:0;font:inherit;font-size:13.5px;padding:6px 8px;border:0;border-radius:8px;background:var(--fill);color:var(--fg);margin:1px 0}
+.rail-ed.lab input{font-size:12px;font-weight:600;color:var(--muted);margin-top:12px}
+.rail-x{flex:none;border:0;background:none;color:var(--warn);font-size:17px;line-height:1;width:26px;height:26px;border-radius:13px;cursor:pointer}
+.rail-x:hover{background:var(--warn-soft)}
+.rail-ed-bar{display:flex;gap:6px;justify-content:flex-end;margin-top:12px;flex:none}
 .rail-group{display:flex;flex-direction:column;gap:2px}
 .rail-group[hidden]{display:none}
 .app{margin-left:230px}
@@ -410,7 +421,7 @@ body.view-board .app{display:none}
     <span style="color:var(--muted);font-size:13px">아래 내용을 복사해 두면 백업이 됩니다. 다른 기기에서 붙여넣고 '복원'을 누르면 메모가 합쳐집니다.</span>
     <textarea id="backupText" aria-label="백업 데이터"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
-      <span style="margin-right:auto;font-size:12px;color:var(--muted)">버전 12.10-2</span><!-- 고칠 때마다 올림: 휴대폰이 옛 화면을 보여 주는지 확인용 -->
+      <span style="margin-right:auto;font-size:12px;color:var(--muted)">버전 12.10-3</span><!-- 고칠 때마다 올림: 휴대폰이 옛 화면을 보여 주는지 확인용 -->
       <button class="btn" id="copyBackup" type="button">복사</button>
       <button class="btn" id="restoreBackup" type="button">복원</button>
       <button class="btn primary" id="closeSheet" type="button">닫기</button>
@@ -1069,6 +1080,10 @@ document.addEventListener("click", async e=>{
   if(!b) return;
   if(b.dataset.newlinks){ $("#linksPop").hidden=true; if(state.view) openView(""); const m=newMemo("info"); m.title="바로가기"; m.tags=["바로가기"]; m.fields.category="바로가기";
     m.fields.body="웹에서 열기\n이름 | https://주소\n"; openMemo(m); return; }
+  if(b.dataset.railedit){ railEdit = linkRows().map(r => Object.assign({}, r)); renderRail(); $("#rail [data-ei]")?.focus(); return; }
+  if(b.dataset.railcancel){ railEdit = null; renderRail(); return; }
+  if(b.dataset.edel){ railEdit[+b.dataset.edel].del = true; b.closest(".rail-ed").hidden = true; return; }
+  if(b.dataset.railsave){ await saveRailEdit(); return; }
   if(b.dataset.fold){ const k=b.dataset.fold; if(railFold[k]) delete railFold[k]; else railFold[k]=1;
     try{ localStorage.setItem("work-memos-rail", JSON.stringify(railFold)); }catch(err){} renderRail(); return; }
   if(b.dataset.view !== undefined){ openView(b.dataset.view, b.dataset.name); return; }
@@ -1191,11 +1206,11 @@ function readDraftSafe(){ if(state.draft && $("#f-title")) readDraft(); }
 function linkMemos(){ return memos.filter(m => m.type==="info" && (m.tags||[]).indexOf("바로가기")>=0); }
 function linkRows(){ // [{label}] 또는 [{name,url,sub}]
   const rows = [];
-  linkMemos().forEach(m => String((m.fields||{}).body||"").split(/\r?\n/).forEach(line => {
+  linkMemos().forEach(m => String((m.fields||{}).body||"").split(/\r?\n/).forEach((line, li) => { // mid·li: 메뉴 편집에서 고칠 메모와 줄 번호
     const s = line.trim(); if(!s) return;
     const parts = s.split("|").map(x => x.trim());
-    if(parts.length >= 2 && /^https?:\/\//i.test(parts[1])) rows.push({name:parts[0]||parts[1], url:parts[1], sub:parts[2]||""});
-    else if(parts.length === 1) rows.push({label:s});
+    if(parts.length >= 2 && /^https?:\/\//i.test(parts[1])) rows.push({name:parts[0]||parts[1], url:parts[1], sub:parts[2]||"", mid:m.id, li});
+    else if(parts.length === 1) rows.push({label:s, mid:m.id, li});
   }));
   return rows;
 }
@@ -1208,6 +1223,8 @@ function renderLinks(){
 // 왼쪽 메뉴 (2026-12-09, PC 화면만). 바로가기는 모두 오른쪽 화면 안에서 엶(사용자 요청). 안 뜨는 사이트는 위 줄의 [새 탭으로 열기]
 // 한 번 연 도구는 닫지 않고 숨겨 둠 → 오가도 쓰던 내용이 남음. 새로고침하면 업무노트부터
 // 떠 있는 카드 모양(2026-12-10 사용자 선택 D): 맨 위 업무노트·날짜, 묶음 제목을 누르면 접고 펼침(접은 묶음은 이 기기에 기억)
+// 연필(2026-12-10 사용자 요청): 메뉴에서 바로 이름 고치기·빼기. 저장하면 바로가기 메모의 그 줄만 바꿈(주소·작은 글씨는 그대로)
+let railEdit = null;
 let railFold = {}; try{ railFold = JSON.parse(localStorage.getItem("work-memos-rail")||"{}") || {}; }catch(e){}
 function renderRail(){
   const rows = linkRows(), now = new Date();
@@ -1215,15 +1232,41 @@ function renderRail(){
   let links = "", group = null;
   rows.forEach(r => {
     if(r.label){ if(group!==null) links += `</div>`; group = r.label; const shut = !!railFold[r.label];
-      links += `<button type="button" class="rail-label" data-fold="${esc(r.label)}" aria-expanded="${!shut}">${esc(r.label)}<span>${shut?"▸ 펼치기":"▾ 접기"}</span></button><div class="rail-group" ${shut?"hidden":""}>`; }
+      links += `<div class="rail-label"><button type="button" class="rail-fold" data-fold="${esc(r.label)}" aria-expanded="${!shut}">${esc(r.label)}<span>${shut?"▸ 펼치기":"▾ 접기"}</span></button><button type="button" class="rail-pen" data-railedit="1" title="이름 고치기·빼기" aria-label="메뉴 편집">✎</button></div><div class="rail-group" ${shut?"hidden":""}>`; }
     else links += btn(r);
   });
   if(group!==null) links += `</div>`;
+  if(railEdit) links = railEdit.map((r,i) => r.label
+    ? `<div class="rail-ed lab"><input data-ei="${i}" value="${esc(r.label)}" aria-label="묶음 이름"></div>`
+    : `<div class="rail-ed"><input data-ei="${i}" value="${esc(r.name)}" aria-label="이름" title="${esc(r.url)}"><button type="button" class="rail-x" data-edel="${i}" title="메뉴에서 빼기" aria-label="빼기">×</button></div>`).join("")
+    + `<div class="rail-ed-bar"><button type="button" class="btn" data-railcancel="1">취소</button><button type="button" class="btn primary" data-railsave="1">저장</button></div>`;
   const html = `<button type="button" class="rail-btn rail-home ${state.view?"":"on"}" data-view=""><span class="ico">✎</span><span><b>업무노트</b><small>${now.getMonth()+1}월 ${now.getDate()}일 ${WEEKDAYS[now.getDay()]}요일</small></span></button>` +
     [["@today","오늘"],["@cal","캘린더"]].map(([v,n]) => `<button type="button" class="rail-btn ${state.view===v?"on":""}" data-view="${v}">${n}</button>`).join("") +
     (rows.length ? links
     : `<div class="rail-label">아직 바로가기가 없습니다</div><button type="button" class="rail-btn" data-newlinks="1">바로가기 메모 만들기</button>`);
   const rail = $("#rail"); if(rail.dataset.html !== html){ rail.innerHTML = html; rail.dataset.html = html; }
+}
+async function saveRailEdit(){
+  const byMemo = {}, gone = [];
+  railEdit.forEach((r,i) => { const el = document.querySelector(`#rail [data-ei="${i}"]`);
+    (byMemo[r.mid] = byMemo[r.mid] || []).push({r, v:(el ? el.value : "").replace(/\|/g,"/").trim()}); if(r.del) gone.push(r.url); });
+  const changed = [];
+  Object.keys(byMemo).forEach(mid => {
+    const m = memos.find(x => x.id === mid); if(!m) return;
+    const old = String((m.fields||{}).body||""), lines = old.split(/\r?\n/);
+    byMemo[mid].forEach(({r, v}) => {
+      if(r.del){ lines[r.li] = null; return; }
+      if(r.label){ if(v) lines[r.li] = v; return; } // 묶음 이름을 비우면 그대로 둠
+      const p = lines[r.li].split("|").map(x => x.trim()); p[0] = v; lines[r.li] = p.join(" | ");
+    });
+    const body = lines.filter(x => x !== null).join("\n");
+    if(body !== old){ const c = JSON.parse(JSON.stringify(m)); c.fields.body = body; c.updatedAt = Date.now(); changed.push(c);
+      if(state.draft?.id === c.id) state.draft.fields.body = body; }
+  });
+  railEdit = null;
+  if(gone.indexOf(state.view) >= 0) openView("");
+  if(changed.length) await store.saveMany(changed);
+  renderRail(); toast(changed.length ? "메뉴를 고쳤습니다" : "바뀐 것이 없습니다");
 }
 function openView(url, name){
   state.view = url || "";
