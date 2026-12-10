@@ -80,14 +80,26 @@ aside{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding-top:2p
 .type-btn .n{margin-left:4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tags{display:flex;flex-wrap:wrap;gap:6px;padding:0}
 /* 왼쪽 메뉴·도구 화면 (PC 화면만, 휴대폰은 아래 900px 규칙에서 숨김) */
-.rail{position:fixed;left:0;top:0;bottom:0;width:200px;padding:calc(18px + env(safe-area-inset-top,0px)) 10px 16px max(10px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:2px;overflow:auto;border-right:1px solid var(--line);background:var(--bg);z-index:15}
-.rail-btn{display:flex;align-items:center;gap:6px;border:0;background:none;padding:7px 10px;border-radius:9px;text-align:left;font-size:14px;color:var(--fg);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 떠 있는 카드 메뉴(2026-12-10 사용자 선택 D): 가장자리에서 12px 띄운 반투명 카드, 고른 항목은 흰 알약 */
+.rail{position:fixed;left:12px;top:12px;bottom:12px;width:206px;padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto;border-radius:16px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.08);z-index:15}
+.rail-btn{display:flex;align-items:center;gap:6px;flex:none;border:0;background:none;padding:7px 10px;border-radius:10px;text-align:left;font-size:14px;color:var(--fg);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rail-btn:hover{background:var(--hover)}
-.rail-btn.on{background:var(--sel);font-weight:600}
-.rail-btn:first-child{font-weight:700;font-size:15px;margin-bottom:6px}
-.rail-label{font-size:12px;color:var(--muted);font-weight:600;padding:12px 10px 4px}
-.app{margin-left:200px}
-.toolview{display:none;position:fixed;left:200px;top:0;right:0;bottom:0;flex-direction:column;background:var(--bg)}
+.rail-btn.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.rail-home{gap:10px;padding:6px 8px 12px;margin-bottom:6px;border-radius:10px 10px 0 0;border-bottom:1px solid var(--line)}
+.rail-home.on,.rail-home:hover{background:none;box-shadow:none}
+.rail-home .ico{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+.rail-home b{display:block;font-size:16px}
+.rail-home.on b{color:var(--accent)}
+.rail-home small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.rail-label{display:flex;align-items:center;border:0;background:none;width:100%;text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:14px 10px 4px}
+button.rail-label span{margin-left:auto;font-size:10px;font-weight:500}
+button.rail-label:hover{color:var(--fg)}
+.rail-group{display:flex;flex-direction:column;gap:2px}
+.rail-group[hidden]{display:none}
+.app{margin-left:230px}
+.brand{display:none} /* 업무노트 이름은 왼쪽 메뉴 맨 위에 (휴대폰은 아래에서 다시 보임) */
+header .store{margin-right:auto}
+.toolview{display:none;position:fixed;left:230px;top:0;right:0;bottom:0;flex-direction:column;background:var(--bg)}
 body.view-tool .toolview{display:flex}
 body.view-tool .app{display:none}
 header .links{display:none}
@@ -98,7 +110,7 @@ header .links{display:none}
 .tool-frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .tool-frames iframe[hidden]{display:none}
 /* 오늘(대시보드)·캘린더 (2026-12-10, PC 화면만) */
-.board{display:none;position:fixed;left:200px;top:0;right:0;bottom:0;overflow:auto;padding:22px 24px 40px;background:var(--bg)}
+.board{display:none;position:fixed;left:230px;top:0;right:0;bottom:0;overflow:auto;padding:22px 24px 40px;background:var(--bg)}
 body.view-board .board{display:block}
 body.view-board .app{display:none}
 .b-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
@@ -265,6 +277,7 @@ body.view-board .app{display:none}
   .rail,body.view-tool .toolview,body.view-board .board{display:none} /* 휴대폰은 왼쪽 메뉴 없이 예전 그대로 */
   .app,body.view-tool .app,body.view-board .app{margin-left:0;display:block}
   header .links{display:block}
+  .brand{display:flex}
   .types{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
   .tags{flex-wrap:nowrap;overflow-x:auto}
   .tag{flex:none}
@@ -397,7 +410,7 @@ body.view-board .app{display:none}
     <span style="color:var(--muted);font-size:13px">아래 내용을 복사해 두면 백업이 됩니다. 다른 기기에서 붙여넣고 '복원'을 누르면 메모가 합쳐집니다.</span>
     <textarea id="backupText" aria-label="백업 데이터"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
-      <span style="margin-right:auto;font-size:12px;color:var(--muted)">버전 12.10-1</span><!-- 고칠 때마다 올림: 휴대폰이 옛 화면을 보여 주는지 확인용 -->
+      <span style="margin-right:auto;font-size:12px;color:var(--muted)">버전 12.10-2</span><!-- 고칠 때마다 올림: 휴대폰이 옛 화면을 보여 주는지 확인용 -->
       <button class="btn" id="copyBackup" type="button">복사</button>
       <button class="btn" id="restoreBackup" type="button">복원</button>
       <button class="btn primary" id="closeSheet" type="button">닫기</button>
@@ -1056,6 +1069,8 @@ document.addEventListener("click", async e=>{
   if(!b) return;
   if(b.dataset.newlinks){ $("#linksPop").hidden=true; if(state.view) openView(""); const m=newMemo("info"); m.title="바로가기"; m.tags=["바로가기"]; m.fields.category="바로가기";
     m.fields.body="웹에서 열기\n이름 | https://주소\n"; openMemo(m); return; }
+  if(b.dataset.fold){ const k=b.dataset.fold; if(railFold[k]) delete railFold[k]; else railFold[k]=1;
+    try{ localStorage.setItem("work-memos-rail", JSON.stringify(railFold)); }catch(err){} renderRail(); return; }
   if(b.dataset.view !== undefined){ openView(b.dataset.view, b.dataset.name); return; }
   if(b.dataset.toolreload){ const f=[...$("#toolFrames").querySelectorAll("iframe")].filter(x=>x.dataset.url===state.view)[0]; if(f) f.src=state.view; return; }
   if(b.id==="linksBtn"){ const p=$("#linksPop"); if(p.hidden) renderLinks(); p.hidden=!p.hidden; if(!p.hidden) move([p], {opacity:[0,1], translateY:[-4,0], duration:160}); return; }
@@ -1192,12 +1207,21 @@ function renderLinks(){
 }
 // 왼쪽 메뉴 (2026-12-09, PC 화면만). 바로가기는 모두 오른쪽 화면 안에서 엶(사용자 요청). 안 뜨는 사이트는 위 줄의 [새 탭으로 열기]
 // 한 번 연 도구는 닫지 않고 숨겨 둠 → 오가도 쓰던 내용이 남음. 새로고침하면 업무노트부터
+// 떠 있는 카드 모양(2026-12-10 사용자 선택 D): 맨 위 업무노트·날짜, 묶음 제목을 누르면 접고 펼침(접은 묶음은 이 기기에 기억)
+let railFold = {}; try{ railFold = JSON.parse(localStorage.getItem("work-memos-rail")||"{}") || {}; }catch(e){}
 function renderRail(){
-  const rows = linkRows();
-  const html = `<button type="button" class="rail-btn ${state.view?"":"on"}" data-view="">업무노트</button>` +
+  const rows = linkRows(), now = new Date();
+  const btn = r => `<button type="button" class="rail-btn ${state.view===r.url?"on":""}" data-view="${esc(r.url)}" data-name="${esc(r.name)}" title="${esc(r.sub)}">${esc(r.name)}</button>`;
+  let links = "", group = null;
+  rows.forEach(r => {
+    if(r.label){ if(group!==null) links += `</div>`; group = r.label; const shut = !!railFold[r.label];
+      links += `<button type="button" class="rail-label" data-fold="${esc(r.label)}" aria-expanded="${!shut}">${esc(r.label)}<span>${shut?"▸ 펼치기":"▾ 접기"}</span></button><div class="rail-group" ${shut?"hidden":""}>`; }
+    else links += btn(r);
+  });
+  if(group!==null) links += `</div>`;
+  const html = `<button type="button" class="rail-btn rail-home ${state.view?"":"on"}" data-view=""><span class="ico">✎</span><span><b>업무노트</b><small>${now.getMonth()+1}월 ${now.getDate()}일 ${WEEKDAYS[now.getDay()]}요일</small></span></button>` +
     [["@today","오늘"],["@cal","캘린더"]].map(([v,n]) => `<button type="button" class="rail-btn ${state.view===v?"on":""}" data-view="${v}">${n}</button>`).join("") +
-    (rows.length ? rows.map(r => r.label ? `<div class="rail-label">${esc(r.label)}</div>`
-      : `<button type="button" class="rail-btn ${state.view===r.url?"on":""}" data-view="${esc(r.url)}" data-name="${esc(r.name)}" title="${esc(r.sub)}">${esc(r.name)}</button>`).join("")
+    (rows.length ? links
     : `<div class="rail-label">아직 바로가기가 없습니다</div><button type="button" class="rail-btn" data-newlinks="1">바로가기 메모 만들기</button>`);
   const rail = $("#rail"); if(rail.dataset.html !== html){ rail.innerHTML = html; rail.dataset.html = html; }
 }
